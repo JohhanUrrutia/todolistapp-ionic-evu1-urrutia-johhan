@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Lista de tareas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-segment [(ngModel)]="modo">
+    <ion-segment-button value="ingresar">
+      <ion-label>Ingresar</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="registrar">
+      <ion-label>Registrarse</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <ion-item>
+    <ion-input label="Usuario" labelPlacement="floating" autocapitalize="off" [(ngModel)]="usuario"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input
+      label="Contraseña"
+      labelPlacement="floating"
+      type="password"
+      [(ngModel)]="clave"
+      (keyup.enter)="enviar()"
+    ></ion-input>
+  </ion-item>
+
+  @if (error) {
+  <ion-text color="danger">
+    <p>{{ error }}</p>
+  </ion-text>
+  }
+
+  <ion-button expand="block" [disabled]="cargando || !usuario || !clave" (click)="enviar()">
+    {{ modo === 'registrar' ? 'Crear cuenta' : 'Ingresar' }}
+  </ion-button>
+</ion-content>

@@ -1,22 +1,66 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>Lista de tareas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button class="boton-texto" (click)="importar()" [disabled]="importando">
+        <div class="contenido">
+          <ion-icon name="cloud-download-outline"></ion-icon>
+          <span>Importar tareas API</span>
+        </div>
+      </ion-button>
+      <ion-button class="boton-texto" (click)="sincronizar()" [disabled]="tareasService.sincronizando()">
+        <div class="contenido">
+          <ion-icon name="sync-outline"></ion-icon>
+          <span>Actualizar</span>
+        </div>
+      </ion-button>
+      <ion-button class="boton-texto" (click)="salir()">
+        <div class="contenido">
+          <ion-icon name="log-out-outline"></ion-icon>
+          <span>Salir</span>
+        </div>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
+  <ion-note class="estado">
+    {{ auth.usuario() }} · @if (tareasService.sincronizando()) { Sincronizando... } @else if (!tareasService.enLinea())
+    { Sin conexión } @else if (tareasService.ultimaSincronizacion()) { Sincronizado {{
+    tareasService.ultimaSincronizacion() | date: 'HH:mm:ss' }} } @else { En línea }
+  </ion-note>
+
   <ion-button expand="block" routerLink="/agregar-tarea">Agregar tarea</ion-button>
 
   <ion-list>
-    @for (tarea of tareasService.tareas; track $index) {
-      <ion-item>
-        <ion-label>
-          <h2>{{ tarea.titulo }}</h2>
-          <p>{{ tarea.descripcion }}</p>
-        </ion-label>
-        <ion-button slot="end" [routerLink]="['/editar-tarea', $index]">Editar</ion-button>
-        <ion-button slot="end" color="danger" (click)="tareasService.eliminar($index)">Eliminar</ion-button>
-      </ion-item>
+    @for (tarea of tareasService.tareas(); track tarea.id) {
+    <ion-item>
+      @if (tarea.foto) {
+      <ion-thumbnail slot="start">
+        <img [src]="tarea.foto" alt="Foto de la tarea" />
+      </ion-thumbnail>
+      }
+      <ion-label>
+        <h2>{{ tarea.titulo }}</h2>
+        <p>{{ tarea.descripcion }}</p>
+        @if (tarea.ubicacion) {
+        <p>
+          Ubicación geográfica: {{ tarea.ubicacion.latitud | number: '1.5-5' }}, {{ tarea.ubicacion.longitud | number:
+          '1.5-5' }}
+        </p>
+        }
+        <p>
+          {{ tarea.creadaEn | date: 'dd/MM/yyyy HH:mm' }}{{ tarea.sincronizada ? '' : ' · pendiente de sincronizar' }}
+        </p>
+      </ion-label>
+      <ion-button slot="end" [routerLink]="['/editar-tarea', tarea.id]">Editar</ion-button>
+      <ion-button slot="end" color="danger" (click)="eliminar(tarea.id)">Eliminar</ion-button>
+    </ion-item>
     }
   </ion-list>
+
+  @if (importando) {
+  <ion-spinner></ion-spinner>
+  }
 </ion-content>

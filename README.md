@@ -1,33 +1,22 @@
-# miApp - Lista de tareas
+# miApp - Lista de tareas (Parte 2)
 
 Ramo: Desarrollo de aplicaciones móviles\
 Sección: 50\
 Profesor: Vicente Zapata\
 Alumno: Johhan Urrutia L.\
-Evaluación: Unidad 1
-
-Aplicación desarrollada en Ionic con Angular, la cual nos permite administrar una lista de tareas. En la interfaz principal se muestran las tareas registradas con su título y descripción, y además es posible agregar, editar y eliminar cada una de ellas.
-
-## Requisitos
-
-- Node.js
-- Ionic CLI
-
-Para instalar Ionic CLI, debemos ejecutar:
-
-```bash
-npm install -g @ionic/cli
-```
+Evaluación: Unidad 2
 
 ## Instalación
 
 Al clonar el repositorio, debemos ingresar a la carpeta del proyecto e instalar las dependencias:
 
 ```bash
-git clone https://github.com/TU_USUARIO/miApp.git
-cd miApp
+git clone https://github.com/JohhanUrrutia/todolistapp-ionic-evu1-urrutia-johhan.git
+cd todolistapp-ionic-evu1-urrutia-johhan
 npm install
 ```
+
+Con ello, se instalarán todas las librerías que utiliza el proyecto, incluyendo los plugins de Capacitor para la cámara, la geolocalización y el almacenamiento local.
 
 ## Ejecución
 
@@ -37,4 +26,12 @@ Para ejecutar la aplicación en el navegador:
 ionic serve
 ```
 
-Con ello, la aplicación se abrirá en `http://localhost:8100`.
+La aplicación se abrirá en `http://localhost:8100`. Al ingresar por primera vez, debemos registrar un usuario y luego el navegador nos pedirá permiso para usar la cámara y la ubicación, los cuales debemos aceptar para que estas funciones operen correctamente.
+
+## Pruebas
+
+Para ejecutar las pruebas automatizadas de la captura de imágenes y la obtención de ubicación:
+
+```bash
+npm run test:unit
+```

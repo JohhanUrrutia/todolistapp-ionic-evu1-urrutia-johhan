@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ index !== null ? 'Editar tarea' : 'Agregar tarea' }}</ion-title>
+    <ion-title>{{ id !== null ? 'Editar tarea' : 'Agregar tarea' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -14,5 +14,29 @@
   <ion-item>
     <ion-input label="Descripción" labelPlacement="floating" [(ngModel)]="descripcion"></ion-input>
   </ion-item>
+
+  @if (foto) {
+  <img class="foto" [src]="foto" alt="Foto de la tarea" />
+  }
+  <ion-button fill="outline" (click)="tomarFoto()">{{ foto ? 'Cambiar foto' : 'Tomar foto' }}</ion-button>
+  @if (foto) {
+  <ion-button fill="clear" color="danger" (click)="quitarFoto()">Quitar foto</ion-button>
+  }
+
+  <ion-item lines="none">
+    <ion-label>
+      @if (obteniendoUbicacion) {
+      <p>Obteniendo ubicación...</p>
+      } @else if (ubicacion) {
+      <p>Ubicación geográfica: {{ ubicacion.latitud | number: '1.5-5' }}, {{ ubicacion.longitud | number: '1.5-5' }}</p>
+      } @else if (errorUbicacion) {
+      <ion-note color="danger">{{ errorUbicacion }}</ion-note>
+      }
+    </ion-label>
+    <ion-button slot="end" fill="outline" [disabled]="obteniendoUbicacion" (click)="obtenerUbicacion()"
+      >Actualizar</ion-button
+    >
+  </ion-item>
+
   <ion-button expand="block" (click)="guardar()">Guardar</ion-button>
 </ion-content>

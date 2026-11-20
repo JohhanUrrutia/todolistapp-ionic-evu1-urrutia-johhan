@@ -68,6 +68,11 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Environment
+.env
+.env.*
 
 # Playwright
 /test-results/
