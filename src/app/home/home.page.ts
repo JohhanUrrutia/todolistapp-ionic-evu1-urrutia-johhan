@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
@@ -52,6 +52,7 @@ export class HomePage {
   auth = inject(AuthService);
   private navCtrl = inject(NavController);
   private toastCtrl = inject(ToastController);
+  private cdr = inject(ChangeDetectorRef);
   importando = false;
 
   constructor() {
@@ -60,7 +61,7 @@ export class HomePage {
 
   async sincronizar(): Promise<void> {
     if (!this.tareasService.remotoHabilitado) {
-      return this.avisar('Configura firebaseUrl en environment para sincronizar');
+      return this.avisar('Configura Firebase en environment e ingresa con conexión para sincronizar');
     }
     if (!this.tareasService.enLinea()) {
       return this.avisar('Sin conexión, las tareas quedan guardadas en el dispositivo');
@@ -78,6 +79,7 @@ export class HomePage {
       await this.avisar('No se pudieron importar las tareas');
     } finally {
       this.importando = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -87,7 +89,7 @@ export class HomePage {
 
   async salir(): Promise<void> {
     await this.tareasService.detener();
-    await this.auth.salir();
+    this.auth.salir();
     await this.navCtrl.navigateRoot('/login');
   }
 

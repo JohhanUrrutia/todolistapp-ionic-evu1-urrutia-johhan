@@ -15,25 +15,40 @@
   </ion-segment>
 
   <ion-item>
-    <ion-input label="Usuario" labelPlacement="floating" autocapitalize="off" [(ngModel)]="usuario"></ion-input>
+    <ion-input
+      label="Correo"
+      labelPlacement="floating"
+      type="email"
+      autocomplete="email"
+      autocapitalize="off"
+      maxlength="100"
+      [(ngModel)]="correo"
+    ></ion-input>
   </ion-item>
   <ion-item>
     <ion-input
       label="Contraseña"
       labelPlacement="floating"
       type="password"
+      maxlength="64"
       [(ngModel)]="clave"
       (keyup.enter)="enviar()"
     ></ion-input>
   </ion-item>
 
-  @if (error) {
+  @if (modo === 'registrar') {
+  <ion-note>Mínimo 8 caracteres, con letras y números.</ion-note>
+  } @if (mensaje) {
+  <ion-text color="success">
+    <p>{{ mensaje }}</p>
+  </ion-text>
+  } @if (error) {
   <ion-text color="danger">
     <p>{{ error }}</p>
   </ion-text>
   }
 
-  <ion-button expand="block" [disabled]="cargando || !usuario || !clave" (click)="enviar()">
+  <ion-button expand="block" [disabled]="cargando || !correo || !clave" (click)="enviar()">
     {{ modo === 'registrar' ? 'Crear cuenta' : 'Ingresar' }}
   </ion-button>
 </ion-content>

@@ -26,8 +26,8 @@
 
 <ion-content class="ion-padding">
   <ion-note class="estado">
-    {{ auth.usuario() }} · @if (tareasService.sincronizando()) { Sincronizando... } @else if (!tareasService.enLinea())
-    { Sin conexión } @else if (tareasService.ultimaSincronizacion()) { Sincronizado {{
+    {{ auth.usuario()?.correo }} · @if (tareasService.sincronizando()) { Sincronizando... } @else if
+    (!tareasService.enLinea()) { Sin conexión } @else if (tareasService.ultimaSincronizacion()) { Sincronizado {{
     tareasService.ultimaSincronizacion() | date: 'HH:mm:ss' }} } @else { En línea }
   </ion-note>
 
@@ -48,6 +48,12 @@
         <p>
           Ubicación geográfica: {{ tarea.ubicacion.latitud | number: '1.5-5' }}, {{ tarea.ubicacion.longitud | number:
           '1.5-5' }}
+        </p>
+        } @if (tarea.extra) {
+        <p>
+          @if (tarea.extra.lugar) { {{ tarea.extra.lugar }} } @if (tarea.extra.temperatura !== undefined) { · {{
+          tarea.extra.temperatura | number: '1.0-1' }} °C } @if (tarea.extra.viento !== undefined) { · viento {{
+          tarea.extra.viento | number: '1.0-0' }} km/h }
         </p>
         }
         <p>

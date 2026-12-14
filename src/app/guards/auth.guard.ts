@@ -9,15 +9,15 @@ export const authGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const tareas = inject(TareasService);
-  if (!(await auth.estaAutenticado())) {
+  if (!auth.estaAutenticado()) {
     return router.parseUrl('/login');
   }
-  await tareas.iniciar(auth.usuario()!);
+  await tareas.iniciar(auth.usuario()!.uid, auth.claveDatos!);
   return true;
 };
 
-export const invitadoGuard: CanActivateFn = async () => {
+export const invitadoGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return (await auth.estaAutenticado()) ? router.parseUrl('/home') : true;
+  return auth.estaAutenticado() ? router.parseUrl('/home') : true;
 };

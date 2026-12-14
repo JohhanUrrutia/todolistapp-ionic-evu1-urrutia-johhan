@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import type { OnInit } from '@angular/core';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -51,6 +51,7 @@ export class AgregarTareaPage implements OnInit {
   route = inject(ActivatedRoute);
   navCtrl = inject(NavController);
   toastCtrl = inject(ToastController);
+  private cdr = inject(ChangeDetectorRef);
   id: string | null = null;
   titulo = '';
   descripcion = '';
@@ -81,6 +82,7 @@ export class AgregarTareaPage implements OnInit {
       const foto = await this.camara.tomarFoto();
       if (foto) {
         this.foto = foto;
+        this.cdr.markForCheck();
       }
     } catch (e) {
       await this.avisar(e instanceof Error ? e.message : 'No se pudo tomar la foto');
@@ -100,6 +102,7 @@ export class AgregarTareaPage implements OnInit {
       this.errorUbicacion = e instanceof Error ? e.message : 'No se pudo obtener la ubicación';
     } finally {
       this.obteniendoUbicacion = false;
+      this.cdr.markForCheck();
     }
   }
 

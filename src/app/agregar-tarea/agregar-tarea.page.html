@@ -9,10 +9,10 @@
 
 <ion-content class="ion-padding">
   <ion-item>
-    <ion-input label="Título" labelPlacement="floating" [(ngModel)]="titulo"></ion-input>
+    <ion-input label="Título" labelPlacement="floating" maxlength="100" [(ngModel)]="titulo"></ion-input>
   </ion-item>
   <ion-item>
-    <ion-input label="Descripción" labelPlacement="floating" [(ngModel)]="descripcion"></ion-input>
+    <ion-input label="Descripción" labelPlacement="floating" maxlength="500" [(ngModel)]="descripcion"></ion-input>
   </ion-item>
 
   @if (foto) {

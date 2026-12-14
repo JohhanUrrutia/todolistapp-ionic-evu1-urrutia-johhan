@@ -1,5 +1,10 @@
 export const environment = {
   production: false,
-  firebaseUrl: '',
+  firebase: {
+    apiKey: '',
+    databaseUrl: '',
+  },
   importUrl: 'https://jsonplaceholder.typicode.com/todos',
+  climaUrl: 'https://api.open-meteo.com/v1/forecast',
+  lugarUrl: 'https://api.bigdatacloud.net/data/reverse-geocode-client',
 };

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "isolatedModules": true,
+    "rootDir": ".",
+    "outDir": "./out-tsc/jest",
+    "types": ["node"]
+  },
+  "include": ["pruebas/jest/**/*.ts", "src/app/seguridad/**/*.ts"]
+}

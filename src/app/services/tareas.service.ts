@@ -2,7 +2,8 @@ import { Injectable, NgZone, inject, signal } from '@angular/core';
 import type { PluginListenerHandle } from '@capacitor/core';
 import type { Subscription } from 'rxjs';
 
-import type { DatosTarea, Tarea } from '../models/tarea.model';
+import type { DatosTarea, Tarea, Ubicacion } from '../models/tarea.model';
+import { limpiarDatosTarea } from '../seguridad/validaciones';
 
 import { ApiService } from './api.service';
 import { RED } from './plugins';
@@ -23,6 +24,7 @@ export class TareasService {
   readonly ultimaSincronizacion = signal<number | null>(null);
 
   private usuario: string | null = null;
+  private llave: CryptoKey | null = null;
   private eliminadasPendientes: string[] = [];
   private cambiosRemotos?: Subscription;
   private escuchaRed?: PluginListenerHandle;
@@ -32,13 +34,15 @@ export class TareasService {
     return this.api.remotoHabilitado;
   }
 
-  async iniciar(usuario: string): Promise<void> {
-    if (this.usuario === usuario) {
+  async iniciar(usuario: string, llave: CryptoKey): Promise<void> {
+    if (this.usuario === usuario && this.llave === llave) {
       return;
     }
     await this.detener();
     this.usuario = usuario;
-    this.tareas.set(await this.storage.obtener<Tarea[]>(this.clave(), []));
+    this.llave = llave;
+    const guardadas = await this.storage.obtenerCifrado<Tarea[]>(this.clave(), [], llave);
+    this.tareas.set(guardadas.map((t) => limpiarDatosTarea(t)));
     this.eliminadasPendientes = await this.storage.obtener<string[]>(this.claveEliminadas(), []);
 
     try {
@@ -69,6 +73,7 @@ export class TareasService {
     this.cambiosRemotos = undefined;
     this.escuchaRed = undefined;
     this.usuario = null;
+    this.llave = null;
     this.tareas.set([]);
     this.ultimaSincronizacion.set(null);
   }
@@ -80,7 +85,7 @@ export class TareasService {
   async agregar(datos: DatosTarea, origen: Tarea['origen'] = 'local'): Promise<Tarea> {
     const ahora = Date.now();
     const tarea: Tarea = {
-      ...datos,
+      ...limpiarDatosTarea(datos),
       id: crypto.randomUUID(),
       creadaEn: ahora,
       actualizadaEn: ahora,
@@ -89,17 +94,23 @@ export class TareasService {
     };
     await this.guardarLocal([tarea, ...this.tareas()]);
     void this.subir(tarea);
+    if (tarea.ubicacion) {
+      void this.enriquecer(tarea.id, tarea.ubicacion);
+    }
     return tarea;
   }
 
-  async editar(id: string, cambios: Partial<DatosTarea>): Promise<void> {
+  async editar(id: string, cambios: DatosTarea): Promise<void> {
     const actual = this.obtener(id);
     if (!actual) {
       return;
     }
-    const tarea: Tarea = { ...actual, ...cambios, actualizadaEn: Date.now(), sincronizada: false };
+    const tarea: Tarea = { ...actual, ...limpiarDatosTarea(cambios), actualizadaEn: Date.now(), sincronizada: false };
     await this.guardarLocal(this.tareas().map((t) => (t.id === id ? tarea : t)));
     void this.subir(tarea);
+    if (tarea.ubicacion && tarea.ubicacion !== actual.ubicacion) {
+      void this.enriquecer(id, tarea.ubicacion);
+    }
   }
 
   async eliminar(id: string): Promise<void> {
@@ -118,7 +129,7 @@ export class TareasService {
     const nuevas: Tarea[] = externas
       .filter((t) => !existentes.has(t.titulo))
       .map((t, i) => ({
-        ...t,
+        ...limpiarDatosTarea(t),
         id: crypto.randomUUID(),
         creadaEn: ahora - i,
         actualizadaEn: ahora,
@@ -144,7 +155,7 @@ export class TareasService {
     this.sincronizando.set(true);
     try {
       await this.procesarEliminaciones();
-      const remotas = new Map((await this.api.obtenerRemotas(usuario)).map((t) => [t.id, t]));
+      const remotas = new Map((await this.api.obtenerRemotas(usuario)).map((t) => [t.id, limpiarDatosTarea(t)]));
       const resultado: Tarea[] = [];
       const porSubir: Tarea[] = [];
 
@@ -211,6 +222,24 @@ export class TareasService {
     }
   }
 
+  private async enriquecer(id: string, ubicacion: Ubicacion): Promise<void> {
+    if (!this.enLinea()) {
+      return;
+    }
+    try {
+      const extra = await this.api.obtenerDatosExtra(ubicacion);
+      const actual = this.obtener(id);
+      if (!actual || actual.ubicacion !== ubicacion || !Object.keys(extra).length) {
+        return;
+      }
+      const tarea: Tarea = { ...actual, extra, actualizadaEn: Date.now(), sincronizada: false };
+      await this.guardarLocal(this.tareas().map((t) => (t.id === id ? tarea : t)));
+      void this.subir(tarea);
+    } catch {
+      return;
+    }
+  }
+
   private async procesarEliminaciones(): Promise<void> {
     if (!this.usuario || !this.enLinea() || !this.eliminadasPendientes.length) {
       return;
@@ -225,7 +254,9 @@ export class TareasService {
 
   private async guardarLocal(tareas: Tarea[]): Promise<void> {
     this.tareas.set(tareas);
-    await this.storage.guardar(this.clave(), tareas);
+    if (this.llave) {
+      await this.storage.guardarCifrado(this.clave(), tareas, this.llave);
+    }
   }
 
   private clave(): string {
